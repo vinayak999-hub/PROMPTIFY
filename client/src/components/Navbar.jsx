@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { assets } from '../assets/assets'
 import { Link, useNavigate } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
@@ -8,6 +8,17 @@ const Navbar = () => {
   const { setShowLogin } = useContext(AppContext)
 
   const navigate = useNavigate()
+  const [showMenu, setShowMenu] = useState(false)
+  const menuRef = useRef(null)
+
+  // close the profile menu on outside click
+  useEffect(() => {
+    const handleClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setShowMenu(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
 
   return (
     <div className='flex items-center justify-between px-4 sm:px-10 py-4 bg-gradient-to-b from-white/70 to-white shadow-sm backdrop-blur-md rounded-md'>
@@ -30,22 +41,27 @@ const Navbar = () => {
               Hi, {user.name}
             </p>
 
-            <div className='relative group cursor-pointer'>
+            <div ref={menuRef} className='relative'>
               <img
+                onClick={() => setShowMenu(prev => !prev)}
                 src={assets.profile_icon}
-                className='w-10 rounded-full shadow-md transition-transform duration-300 hover:scale-105'
+                className='w-10 rounded-full shadow-md cursor-pointer transition-transform duration-300 hover:scale-105'
                 alt="profile"
               />
-              <div className='absolute hidden group-hover:block top-12 right-0 z-10'>
-                <ul className='bg-white border shadow-lg rounded-md text-sm text-gray-800 w-28'>
-                  <li
-                    onClick={logout}
-                    className='py-2 px-4 hover:bg-gray-100 cursor-pointer transition-colors rounded-md'
+              {showMenu && (
+                <div className='absolute top-12 right-0 z-20 w-44 bg-white border border-gray-100 shadow-lg rounded-xl overflow-hidden'>
+                  <div className='px-4 py-3 border-b border-gray-100'>
+                    <p className='text-sm font-medium text-gray-800 truncate'>{user.name}</p>
+                    <p className='text-xs text-gray-500'>{credit} credits left</p>
+                  </div>
+                  <button
+                    onClick={() => { setShowMenu(false); logout(); navigate('/') }}
+                    className='w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors'
                   >
                     Logout
-                  </li>
-                </ul>
-              </div>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         ) : (
